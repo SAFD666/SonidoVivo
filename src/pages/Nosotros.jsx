@@ -1,6 +1,8 @@
 import { useNavigate } from 'react-router-dom';
 import PlantillaPublica from '../components/templates/PlantillaPublica';
 import Boton from '../components/atoms/Boton';
+import MapaTienda from '../components/organisms/MapaTienda';
+import { puntosRetiro } from '../data/puntosRetiro';
 
 function Nosotros() {
   const navigate = useNavigate();
@@ -49,13 +51,9 @@ function Nosotros() {
           </article>
         </div>
 
-        <section className="card card-body mb-4">
-          <h3 className="h5">Dónde estamos</h3>
-          <address className="mb-2">
-            Av. Libertad 450, Viña del Mar, Región de Valparaíso
-          </address>
-          <p className="mb-0">Lunes a viernes de 10:00 a 19:00 · Sábado de 10:00 a 14:00</p>
-        </section>
+        <div className="mb-4">
+          <MapaTienda titulo="Dónde estamos" puntos={puntosRetiro} />
+        </div>
 
         <Boton texto="Ver nuestro catálogo" className="btn-sonido-vivo" onClick={() => navigate("/catalogo")} />
       </section>

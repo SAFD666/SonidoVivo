@@ -12,6 +12,8 @@ import Checkout from './pages/checkout';
 import CompraExitosa from './pages/CompraExitosa';
 import PagoFallido from './pages/PagoFallido';
 import MisPedidos from './pages/MisPedidos';
+import Comprobante from './pages/Comprobante';
+import Perfil from './pages/Perfil';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminProductos from './pages/AdminProductos';
 import AdminCategorias from './pages/AdminCategorias';
@@ -53,6 +55,8 @@ function App() {
         <Route path="/compra-exitosa" element={<RutaProtegida roles={["Cliente"]}><CompraExitosa /></RutaProtegida>} />
         <Route path="/pago-fallido" element={<RutaProtegida roles={["Cliente"]}><PagoFallido /></RutaProtegida>} />
         <Route path="/mis-pedidos" element={<RutaProtegida roles={["Cliente"]}><MisPedidos /></RutaProtegida>} />
+        <Route path="/mis-pedidos/:id" element={<RutaProtegida roles={["Cliente"]}><Comprobante /></RutaProtegida>} />
+        <Route path="/perfil" element={<RutaProtegida roles={["Cliente"]}><Perfil /></RutaProtegida>} />
 
         {/* Rutas solo para Administrador y Vendedor */}
         <Route path="/admin" element={<RutaProtegida roles={ROLES_ADMIN}><AdminDashboard /></RutaProtegida>} />

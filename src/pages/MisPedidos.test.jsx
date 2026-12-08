@@ -18,6 +18,16 @@ describe('Página MisPedidos', () => {
     expect(screen.getAllByRole('article')).toHaveLength(suyos.length)
   })
 
+  it('cada pedido tiene un enlace a su comprobante', async () => {
+    const suyos = pedidosIniciales.filter((p) => p.clienteCorreo === cliente.correo)
+    await abrir(cliente)
+
+    suyos.forEach((pedido) => {
+      expect(screen.getByRole('link', { name: `Ver comprobante de ${pedido.id}` }))
+        .toHaveAttribute('href', `/mis-pedidos/${pedido.id}`)
+    })
+  })
+
   it('avisa si el usuario aún no tiene pedidos', async () => {
     await abrir(vendedor)
     expect(screen.getByText('Aún no tienes pedidos')).toBeInTheDocument()

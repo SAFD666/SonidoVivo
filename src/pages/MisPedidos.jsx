@@ -1,6 +1,7 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import PlantillaPublica from '../components/templates/PlantillaPublica';
 import EstadoPedido from '../components/molecules/EstadoPedido';
+import SeguimientoPedido from '../components/molecules/SeguimientoPedido';
 import Precio from '../components/atoms/Precio';
 import Boton from '../components/atoms/Boton';
 import { useTienda } from '../context/TiendaContext';
@@ -53,10 +54,25 @@ function MisPedidos() {
                 ))}
               </ul>
 
+              {(pedido.codigoSeguimiento || pedido.historial?.length > 0) && (
+                <details className="mb-2">
+                  <summary>Seguimiento</summary>
+                  <SeguimientoPedido
+                    codigo={pedido.id}
+                    codigoSeguimiento={pedido.codigoSeguimiento}
+                    historial={pedido.historial}
+                  />
+                </details>
+              )}
+
               <footer className="tarjeta-pedido-pie">
                 <small>{pedido.tipoEntrega} · {pedido.direccion}</small>
                 <Precio precio={pedido.total} />
               </footer>
+
+              <Link to={`/mis-pedidos/${pedido.id}`} className="enlace-texto d-inline-block mt-2">
+                Ver comprobante de {pedido.id}
+              </Link>
             </article>
           ))}
         </div>

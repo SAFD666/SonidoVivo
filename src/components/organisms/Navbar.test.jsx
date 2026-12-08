@@ -21,11 +21,12 @@ describe('Navbar', () => {
     expect(screen.getByRole('button', { name: 'Carrito (3)' })).toBeInTheDocument()
   })
 
-  it('un cliente ve Mis Pedidos y su nombre en Salir', async () => {
+  it('un cliente ve un solo botón Mi Cuenta con su nombre', async () => {
     await renderConProveedores(<Navbar />, { usuario: cliente })
 
-    expect(screen.getByRole('button', { name: 'Mis Pedidos' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Salir (Cliente)' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Mi Cuenta (Cliente)' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Mis Pedidos' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Salir/ })).not.toBeInTheDocument()
   })
 
   it('un administrador ve Panel Admin y no el carrito', async () => {
@@ -33,5 +34,7 @@ describe('Navbar', () => {
 
     expect(screen.getByRole('button', { name: 'Panel Admin' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Carrito/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Mi Cuenta/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Salir (Carlos)' })).toBeInTheDocument()
   })
 })

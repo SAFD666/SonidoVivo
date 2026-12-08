@@ -39,18 +39,20 @@ function Navbar() {
             <li><Boton texto={`Carrito (${cantidadTotalItems})`} className="btn-sonido-vivo" onClick={() => navigate("/carrito")} /></li>
           )}
 
-          {usuarioActivo ? (
-            <>
-              {usuarioActivo.rol === "Cliente" ? (
-                <li><Boton texto="Mis Pedidos" className="btn-sonido-vivo" onClick={() => navigate("/mis-pedidos")} /></li>
-              ) : (
-                <li><Boton texto="Panel Admin" className="btn-sonido-vivo" onClick={() => navigate("/admin")} /></li>
-              )}
+          {!usuarioActivo && (
+            <li><Boton texto="Iniciar Sesión" className="btn-sonido-vivo" onClick={() => navigate("/login")} /></li>
+          )}
 
+          {/* Cliente: un solo botón; en "Mi cuenta" están sus pedidos y el cierre de sesión */}
+          {usuarioActivo && usuarioActivo.rol === "Cliente" && (
+            <li><Boton texto={`Mi Cuenta (${usuarioActivo.nombre.split(' ')[0]})`} className="btn-sonido-vivo" onClick={() => navigate("/perfil")} /></li>
+          )}
+
+          {usuarioActivo && usuarioActivo.rol !== "Cliente" && (
+            <>
+              <li><Boton texto="Panel Admin" className="btn-sonido-vivo" onClick={() => navigate("/admin")} /></li>
               <li><Boton texto={`Salir (${usuarioActivo.nombre.split(' ')[0]})`} className="btn-sonido-vivo" onClick={() => { cerrarSesion(); navigate("/"); }} /></li>
             </>
-          ) : (
-            <li><Boton texto="Iniciar Sesión" className="btn-sonido-vivo" onClick={() => navigate("/login")} /></li>
           )}
         </ul>
       </nav>

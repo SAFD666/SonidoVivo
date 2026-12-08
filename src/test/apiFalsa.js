@@ -144,6 +144,8 @@ export const pedidoFalso = {
       estado: 'En preparación',
       total: items.reduce((suma, i) => suma + i.precio * i.cantidad, 0),
       items,
+      codigoSeguimiento: null,
+      historial: [{ estado: 'En preparación', fecha: '2026-11-22T10:00:00', responsable: 'Cliente' }],
     }
     estado.pedidos.unshift(pedido)
     return responder(pedido)
@@ -151,6 +153,13 @@ export const pedidoFalso = {
   cambiarEstado: async (codigo, nuevoEstado) => {
     const pedido = estado.pedidos.find((p) => p.id === codigo)
     if (pedido.estado === 'Cancelado') throw falla(409, 'Un pedido cancelado no puede cambiar de estado')
+    if (pedido.estado === nuevoEstado) return responder(pedido)
+    const u = usuarioDelToken()
+    // Igual que el backend: un despacho que pasa a Enviado recibe código de seguimiento
+    if (nuevoEstado === 'Enviado' && !pedido.tipoEntrega.startsWith('Retiro')) {
+      pedido.codigoSeguimiento = `SV-${codigo.replace('PED-', '')}-261208`
+    }
+    pedido.historial = [...(pedido.historial || []), { estado: nuevoEstado, fecha: '2026-12-08T12:00:00', responsable: u ? u.rol : 'Vendedor' }]
     pedido.estado = nuevoEstado
     return responder(pedido)
   },
@@ -175,5 +184,67 @@ export const usuarioFalso = {
     Object.assign(u, { nombre: dto.nombre, correo: dto.correo, rol: dto.rol, activo: dto.activo })
     if (dto.password) u.password = dto.password // contraseña vacía = se mantiene
     return responder(sinPassword(u))
+  },
+}
+
+// ---------- reporteService ----------
+const ESTADOS = ['En preparación', 'Enviado', 'Entregado', 'Cancelado']
+
+function soloPersonal() {
+  const u = usuarioDelToken()
+  if (!u) throw falla(401, 'Sesión no válida')
+  if (u.rol === 'Cliente') throw falla(403, 'No tienes permiso para realizar esta acción')
+}
+
+export const reporteFalso = {
+  // Mismo cálculo que ReporteService del backend: los cancelados no suman a las ventas
+  obtenerVentas: async (periodo = {}) => {
+    soloPersonal()
+    const desde = periodo.desde || '0000-01-01'
+    const hasta = periodo.hasta || '9999-12-31'
+    if (desde > hasta) throw falla(400, "La fecha 'desde' no puede ser posterior a 'hasta'")
+
+    const pedidos = estado.pedidos.filter((p) => p.fecha >= desde && p.fecha <= hasta)
+    const validos = pedidos.filter((p) => p.estado !== 'Cancelado')
+    const sumar = (lista) => lista.reduce((suma, p) => suma + p.total, 0)
+    const totalVentas = sumar(validos)
+
+    const porDia = {}
+    const vendidos = {}
+    validos.forEach((p) => {
+      porDia[p.fecha] ??= { fecha: p.fecha, pedidos: 0, monto: 0 }
+      porDia[p.fecha].pedidos += 1
+      porDia[p.fecha].monto += p.total
+      p.items.forEach((i) => {
+        vendidos[i.codigo] ??= { codigo: i.codigo, nombre: i.nombre, unidades: 0, monto: 0 }
+        vendidos[i.codigo].unidades += i.cantidad
+        vendidos[i.codigo].monto += i.precio * i.cantidad
+      })
+    })
+
+    return responder({
+      desde: periodo.desde || null,
+      hasta: periodo.hasta || null,
+      pedidos: pedidos.length,
+      pedidosValidos: validos.length,
+      totalVentas,
+      ticketPromedio: validos.length > 0 ? Math.floor(totalVentas / validos.length) : 0,
+      porEstado: ESTADOS.map((e) => {
+        const delEstado = pedidos.filter((p) => p.estado === e)
+        return { estado: e, pedidos: delEstado.length, monto: sumar(delEstado) }
+      }),
+      porDia: Object.values(porDia).sort((a, b) => a.fecha.localeCompare(b.fecha)),
+      masVendidos: Object.values(vendidos)
+        .sort((a, b) => b.unidades - a.unidades || a.codigo.localeCompare(b.codigo))
+        .slice(0, 5),
+    })
+  },
+  listarStockCritico: async (umbral = 3) => {
+    soloPersonal()
+    return responder(
+      estado.productos
+        .filter((p) => p.stock <= umbral)
+        .sort((a, b) => a.stock - b.stock || a.codigo.localeCompare(b.codigo))
+    )
   },
 }

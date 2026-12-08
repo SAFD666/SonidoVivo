@@ -1684,3 +1684,38 @@ footer.footer-sonido-vivo a {
     font-size: 0.9rem;
   }
 }
+/* =========================================================
+   NAVBAR: espacio para la búsqueda cuando hay muchos botones
+   (el cliente con sesión ve 6 botones y la búsqueda quedaba aplastada)
+   ========================================================= */
+.header-sonido-vivo {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+
+.barra-busqueda {
+  min-width: 260px;
+}
+
+/* Pantallas medianas: la búsqueda pasa a su propia fila, a todo el ancho */
+@media (max-width: 1400px) {
+  .barra-busqueda {
+    order: 3;
+    flex-basis: 100%;
+    max-width: 100%;
+    margin: 0;
+  }
+}
+
+/* Pantallas chicas: los botones del menú también pueden bajar de línea */
+@media (max-width: 950px) {
+  .menu-navegacion ul {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .menu-navegacion .btn-sonido-vivo {
+    padding: 6px 12px;
+    font-size: 0.9rem;
+  }
+}

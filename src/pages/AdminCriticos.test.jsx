@@ -6,22 +6,29 @@ import AdminCriticos from './AdminCriticos'
 import AdminProductos from './AdminProductos'
 import { productos } from '../data/productos'
 import { STOCK_CRITICO } from '../utils/precios'
-import { renderConProveedores, admin } from '../test/renderConProveedores'
+import { renderConProveedores, admin, vendedor } from '../test/renderConProveedores'
 
+// Mismo orden que entrega GET /reportes/stock-critico: menos stock primero y luego por código
 const criticos = productos
   .filter((p) => p.stock <= STOCK_CRITICO)
-  .sort((a, b) => a.stock - b.stock)
+  .sort((a, b) => a.stock - b.stock || a.codigo.localeCompare(b.codigo))
 
 beforeEach(() => {
   window.scrollTo = vi.fn()
 })
 
 describe('Página AdminCriticos', () => {
-  it('muestra solo los productos con stock crítico', async () => {
+  it('muestra solo los productos con stock crítico que entrega la API', async () => {
     await renderConProveedores(<AdminCriticos />, { ruta: '/admin/criticos', usuario: admin })
 
     expect(screen.getByRole('heading', { level: 1, name: 'Stock crítico' })).toBeInTheDocument()
-    expect(screen.getByText(`Productos del catálogo (${criticos.length})`)).toBeInTheDocument()
+    expect(await screen.findByText(`Productos del catálogo (${criticos.length})`)).toBeInTheDocument()
+  })
+
+  it('el Vendedor también puede consultar el stock crítico', async () => {
+    await renderConProveedores(<AdminCriticos />, { ruta: '/admin/criticos', usuario: vendedor })
+
+    expect(await screen.findByText(`Productos del catálogo (${criticos.length})`)).toBeInTheDocument()
   })
 
   it('"Editar" abre ese producto en AdminProductos (location.state)', async () => {
@@ -33,7 +40,8 @@ describe('Página AdminCriticos', () => {
       { ruta: '/admin/criticos', usuario: admin }
     )
 
-    await userEvent.click(screen.getAllByRole('button', { name: 'Editar' })[0])
+    const botones = await screen.findAllByRole('button', { name: 'Editar' })
+    await userEvent.click(botones[0])
 
     expect(await screen.findByRole('heading', { name: `Editar producto ${criticos[0].codigo}` })).toBeInTheDocument()
   })

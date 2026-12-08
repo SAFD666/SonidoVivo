@@ -9,6 +9,7 @@ vi.mock('./services/catalogoService', async () => (await import('./test/apiFalsa
 vi.mock('./services/authService', async () => (await import('./test/apiFalsa')).authFalso)
 vi.mock('./services/pedidoService', async () => (await import('./test/apiFalsa')).pedidoFalso)
 vi.mock('./services/usuarioService', async () => (await import('./test/apiFalsa')).usuarioFalso)
+vi.mock('./services/reporteService', async () => (await import('./test/apiFalsa')).reporteFalso)
 
 // Cada prueba parte con los datos iniciales, sin sesión y con el navegador limpio
 beforeEach(() => {

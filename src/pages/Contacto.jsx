@@ -2,6 +2,8 @@ import { useState } from 'react';
 import PlantillaPublica from '../components/templates/PlantillaPublica';
 import CampoFormulario from '../components/molecules/CampoFormulario';
 import Boton from '../components/atoms/Boton';
+import MapaTienda from '../components/organisms/MapaTienda';
+import { puntosRetiro } from '../data/puntosRetiro';
 
 const MENSAJE_VACIO = { nombre: "", correo: "", asunto: "", mensaje: "" };
 
@@ -102,6 +104,10 @@ function Contacto() {
               </dl>
             </div>
           </aside>
+        </div>
+
+        <div className="mt-4">
+          <MapaTienda titulo="Visítanos o retira tu pedido" puntos={puntosRetiro} />
         </div>
       </section>
     </PlantillaPublica>
