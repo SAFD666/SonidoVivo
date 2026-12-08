@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { Routes, Route } from 'react-router-dom'
 import Login from './Login'
 import { renderConProveedores, cliente, admin } from '../test/renderConProveedores'
+import { usuarioFalso } from '../test/apiFalsa'
 
 // Login + páginas falsas para ver a dónde redirige
 const conRutas = (ruta = '/login') =>
@@ -34,6 +35,27 @@ describe('Página Login', () => {
   })
 
   it('avisa si el correo o la contraseña son incorrectos (401)', async () => {
+    await conRutas()
+
+    await ingresar(cliente.correo, 'claveMala')
+
+    expect(await screen.findByText('Correo o contraseña incorrectos.')).toBeInTheDocument()
+  })
+
+    it('si la cuenta está desactivada pide contactar a un administrador (403)', async () => {
+    // Un administrador desactiva al cliente (PUT /usuarios/3 con activo: false)
+    await usuarioFalso.actualizarUsuario(cliente.id, { ...cliente, activo: false })
+    await conRutas()
+
+    await ingresar(cliente.correo, cliente.password)
+
+    expect(await screen.findByText(/Tu cuenta está desactivada/)).toBeInTheDocument()
+    expect(screen.getByText(/contacto@sonidovivo.cl/)).toBeInTheDocument()
+    expect(screen.queryByText('Página de inicio')).not.toBeInTheDocument()
+  })
+
+  it('con la cuenta desactivada y la clave mala sigue el mensaje genérico (401)', async () => {
+    await usuarioFalso.actualizarUsuario(cliente.id, { ...cliente, activo: false })
     await conRutas()
 
     await ingresar(cliente.correo, 'claveMala')

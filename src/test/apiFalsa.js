@@ -84,10 +84,14 @@ export const catalogoFalso = {
 // ---------- authService ----------
 export const authFalso = {
   iniciarSesion: async (correo, password) => {
-    const u = estado.usuarios.find(
-      (x) => x.correo.toLowerCase() === correo.toLowerCase() && x.password === password && x.activo
+        const u = estado.usuarios.find(
+      (x) => x.correo.toLowerCase() === correo.toLowerCase() && x.password === password
     )
     if (!u) throw falla(401, 'Correo o contraseña incorrectos.')
+    // Igual que el backend: clave correcta pero cuenta desactivada = 403 con aviso
+    if (!u.activo) {
+      throw falla(403, 'Tu cuenta está desactivada. Comunícate con un administrador en contacto@sonidovivo.cl para recuperarla.')
+    }
     return responder({ accessToken: `token-${u.id}`, tokenType: 'Bearer', expiresIn: 3600, usuario: sinPassword(u) })
   },
   registrar: async (nombre, correo, password) => {
