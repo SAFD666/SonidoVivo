@@ -17,7 +17,7 @@ Tienda online de instrumentos musicales **Sonido Vivo**: catálogo, carrito, com
 | Material | Enlace |
 |---|---|
 
-| **Video de presentación EFT** | aun no disponible |
+| **Video de presentación EFT** | https://drive.google.com/file/d/1JsQIEGlrOB-Y83qY1Bhjo0_pJtrWhjpZ/view?usp=sharing |
 | ERS final (revisión 04) | https://docs.google.com/document/d/1-2WWyoZA7Ct2io0oHtmdaivZCM3HtKAz/edit?usp=sharing&ouid=107919457226449011612&rtpof=true&sd=true |
 | Manual de usuario | https://docs.google.com/document/d/1ElS6U0btKZTr9A9AydhF4fAhfa_mpeeM/edit?usp=sharing&ouid=107919457226449011612&rtpof=true&sd=true |
 | Documento de cobertura del testing | https://docs.google.com/document/d/1bE8b1MFOd737_sEXObpZuYxQZkNlFSEo/edit?usp=sharing&ouid=107919457226449011612&rtpof=true&sd=true |
